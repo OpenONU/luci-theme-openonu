@@ -14,7 +14,8 @@
 [![License](https://img.shields.io/badge/License-Apache--2.0-404042?style=flat-square)](#license)
 
 </div>
-
+<img width="1306" height="876" alt="Screenshot 2026-12-14 114444" src="https://github.com/user-attachments/assets/ae041ba3-bfa4-439d-9ee3-a5ae53ac349e" />
+<img width="1309" height="870" alt="Screenshot 2026-12-14 114518" src="https://github.com/user-attachments/assets/d9ae6af4-9a13-4a00-89aa-f198762f6386" />
 ---
 
 ## Features
