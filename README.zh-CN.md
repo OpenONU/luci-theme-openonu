@@ -14,7 +14,8 @@
 [![License](https://img.shields.io/badge/License-Apache--2.0-404042?style=flat-square)](#开源协议)
 
 </div>
-
+<img width="1320" height="879" alt="Screenshot 2026-12-14 113944" src="https://github.com/user-attachments/assets/403e9c16-7ca9-4aeb-a9cb-8867200044df" />
+<img width="1314" height="878" alt="Screenshot 2026-12-14 114006" src="https://github.com/user-attachments/assets/12ab6c8b-13eb-4d5f-a0e8-f3975ef30103" />
 ---
 
 ## 核心特性
