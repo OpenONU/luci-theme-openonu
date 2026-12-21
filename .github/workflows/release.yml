@@ -26,11 +26,19 @@ jobs:
           DATA="${WORK}/data"
           CTRL="${WORK}/control"
           OUT="${GITHUB_WORKSPACE}/dist"
-          mkdir -p "${DATA}/etc/uci-defaults"                    "${DATA}/usr/share/ucode/luci/template/themes/openonu"                    "${DATA}/www/luci-static"                    "${CTRL}" "${OUT}"
+          mkdir -p \
+            "${DATA}/etc/uci-defaults" \
+            "${DATA}/usr/share/rpcd/acl.d" \
+            "${DATA}/usr/share/rpcd/ucode" \
+            "${DATA}/usr/share/ucode/luci/template/themes/openonu" \
+            "${DATA}/www/luci-static" \
+            "${CTRL}" "${OUT}"
 
           # Populate rootfs tree
           cp -fpR root/etc/uci-defaults/* "${DATA}/etc/uci-defaults/"
           chmod 0755 "${DATA}/etc/uci-defaults/"*
+          cp -fpR root/usr/share/rpcd/acl.d/* "${DATA}/usr/share/rpcd/acl.d/"
+          cp -fpR root/usr/share/rpcd/ucode/* "${DATA}/usr/share/rpcd/ucode/"
           cp -fpR ucode/template/themes/openonu/* "${DATA}/usr/share/ucode/luci/template/themes/openonu/"
           cp -fpR htdocs/luci-static/* "${DATA}/www/luci-static/"
 
@@ -39,38 +47,41 @@ jobs:
 
           # 2) Create standard OpenWrt all-architecture .ipk (for opkg & LuCI Web UI upload)
           SIZE="$(du -sb "${DATA}" | awk '{print $1}')"
-          cat << EOF > "${CTRL}/control"
+          cat << EOCTRL > "${CTRL}/control"
           Package: luci-theme-openonu
           Version: ${VERSION}
-          Depends: luci-base
+          Depends: luci-base, ucode-mod-uloop
           Section: luci
           Architecture: all
           Installed-Size: ${SIZE}
-          Description: OpenONU modern frosted-glass LuCI theme with pop-out tabbed module manager and instant search
-          EOF
+          Description: OpenONU modern frosted-glass LuCI theme with pop-out tabbed module manager, instant search, and live homepage telemetry charts
+          EOCTRL
 
-          cat << 'EOF' > "${CTRL}/postinst"
+          cat << 'EOPOST' > "${CTRL}/postinst"
           #!/bin/sh
           [ -n "${IPKG_INSTROOT}" ] && exit 0
           if [ -x /etc/uci-defaults/99_luci-theme-openonu ]; then
             /etc/uci-defaults/99_luci-theme-openonu && rm -f /etc/uci-defaults/99_luci-theme-openonu
           fi
+          [ -x /etc/init.d/rpcd ] && /etc/init.d/rpcd restart >/dev/null 2>&1 || true
           exit 0
-          EOF
+          EOPOST
 
-          cat << 'EOF' > "${CTRL}/postrm"
+          cat << 'EORM' > "${CTRL}/postrm"
           #!/bin/sh
           [ -n "${IPKG_INSTROOT}" ] && exit 0
           uci -q delete luci.themes.OpenONU
           uci commit luci
+          [ -x /etc/init.d/rpcd ] && /etc/init.d/rpcd restart >/dev/null 2>&1 || true
           exit 0
-          EOF
+          EORM
           chmod 0755 "${CTRL}/postinst" "${CTRL}/postrm"
 
           echo "2.0" > "${WORK}/debian-binary"
           tar --numeric-owner --owner=0 --group=0 -czf "${WORK}/control.tar.gz" -C "${CTRL}" .
           tar --numeric-owner --owner=0 --group=0 -czf "${WORK}/data.tar.gz" -C "${DATA}" .
-          tar --numeric-owner --owner=0 --group=0 -czf "${OUT}/luci-theme-openonu_${VERSION}_all.ipk"             -C "${WORK}" ./debian-binary ./data.tar.gz ./control.tar.gz
+          tar --numeric-owner --owner=0 --group=0 -czf "${OUT}/luci-theme-openonu_${VERSION}_all.ipk" \
+            -C "${WORK}" ./debian-binary ./data.tar.gz ./control.tar.gz
 
           cp -v install.sh "${OUT}/install.sh"
           cd "${OUT}"
@@ -86,7 +97,9 @@ jobs:
           TITLE="OpenONU LuCI Theme v1.0.${{ github.run_number }}"
           cat << 'NOTES' > release_notes.md
           ### OpenONU LuCI Theme (All Architectures)
-          - **Universal Compatibility**: Pure `ucode` + CSS + JS theme (`Architecture: all`), compatible with x86_64, ARM64, Filogic, Airoha, Qualcomm IPQ, Rockchip, MIPS, and all OpenWrt 23.05 / 24.10 / 25+ / SNAPSHOT & ImmortalWrt targets.
+          - **Universal Compatibility**: Pure `ucode` + CSS + JS theme (`Architecture: all`), compatible with x86_64, ARM64, Filogic, Airoha, Realtek, ZTE, Qualcomm IPQ, Rockchip, MIPS, and all OpenWrt 23.05 / 24.10 / 25+ / SNAPSHOT & ImmortalWrt targets.
+          - **Live Homepage Telemetry**: 4 HiDPI smooth spline history charts (Real-Time Network Speed, CPU Temperature, CPU Frequency, Memory Usage) + active conntrack bar backed by a 4-minute RAM ring buffer (`luci.openonu`).
+          - **Layout & Dropdown Fixes**: Fixed modal dropdown clipping/upward height collapse, multi-column table right-edge overflow, dark-mode `zonebadge` contrast, and `Save & Apply` ComboButton sizing.
 
           #### Quick Install (SSH One-Liner for Both `apk` & `opkg` Firmwares)
           ~~~sh
@@ -94,4 +107,8 @@ jobs:
           ~~~
           *(Or upload `luci-theme-openonu_*_all.ipk` directly via LuCI **System → Software → Upload Package** on `opkg`-based firmwares.)*
           NOTES
-          gh release create "$TAG" dist/*             --repo "${{ github.repository }}"             --target "${{ github.sha }}"             --title "$TITLE"             --notes-file release_notes.md
+          gh release create "$TAG" dist/* \
+            --repo "${{ github.repository }}" \
+            --target "${{ github.sha }}" \
+            --title "$TITLE" \
+            --notes-file release_notes.md
