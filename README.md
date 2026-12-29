@@ -66,6 +66,19 @@ Then run `make defconfig && make package/luci-theme-openonu/compile V=s`.
 
 ---
 
+## Optional: Disable Homepage Live Telemetry
+
+Live telemetry automatically pauses and hides itself whenever you switch to another LuCI theme. To also disable it while using the OpenONU theme:
+
+~~~sh
+uci set luci.main.openonu_telemetry='0'
+uci commit luci
+~~~
+
+To restore default auto mode, run `uci delete luci.main.openonu_telemetry && uci commit luci`.
+
+---
+
 ## License
 
 Released under the **Apache-2.0** license.

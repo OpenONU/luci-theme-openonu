@@ -64,6 +64,19 @@ CONFIG_PACKAGE_luci-theme-openonu=y
 
 ---
 
+## 可选：关闭首页实时遥测面板
+
+切换到其他 LuCI 主题时，首页实时遥测会自动隐藏并停止后台 `rpcd` 2 秒采样。若希望在使用 OpenONU 主题时也关闭该面板，可执行：
+
+~~~sh
+uci set luci.main.openonu_telemetry='0'
+uci commit luci
+~~~
+
+恢复默认（随主题自动启停）只需执行 `uci delete luci.main.openonu_telemetry && uci commit luci`。
+
+---
+
 ## 开源协议
 
 基于 **Apache-2.0** 协议开源发布。

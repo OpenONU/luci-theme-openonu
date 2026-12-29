@@ -16,11 +16,14 @@ else
 	exit 1
 fi
 
-if [ ! -e /usr/lib/ucode/uloop.so ]; then
+MISSING_MODS=""
+[ ! -e /usr/lib/ucode/uloop.so ] && MISSING_MODS="$MISSING_MODS ucode-mod-uloop"
+[ ! -e /usr/lib/ucode/uci.so ] && MISSING_MODS="$MISSING_MODS ucode-mod-uci"
+if [ -n "$MISSING_MODS" ]; then
 	if command -v apk >/dev/null 2>&1; then
-		apk add ucode-mod-uloop 2>/dev/null || true
+		apk add $MISSING_MODS 2>/dev/null || true
 	elif command -v opkg >/dev/null 2>&1; then
-		opkg update 2>/dev/null && opkg install ucode-mod-uloop 2>/dev/null || true
+		opkg update 2>/dev/null && opkg install $MISSING_MODS 2>/dev/null || true
 	fi
 fi
 
